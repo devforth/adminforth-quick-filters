@@ -22,7 +22,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onUnmounted } from 'vue';
 import adminforth from '@/adminforth';
 import { Input } from '@/afcl';
 import { IconX } from '@iconify-prerendered/vue-lucide';
@@ -79,6 +79,7 @@ watch(localValue, () => {
   if (t) clearTimeout(t);
   t = setTimeout(apply, delay);
 });
+onUnmounted(() => clearTimeout(t));
 
 function clear() {
   blockFilterUpdate = true;
