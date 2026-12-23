@@ -50,11 +50,14 @@ export default class  extends AdminForthPlugin {
       }
     );
 
-    const normalizeFilterValue = (filters: any[]) => {
+    const normalizeFilterValue = async (filters: any): Promise<any[]> => {
       const filtersToReturn = [];
-      const normalizedFilters = Array.isArray(filters) ? filters : [];
+      const normalizedFilters = [filters ?? []].flat();
       for (const filter of normalizedFilters) {
-        if (filter.field?.startsWith('_universal_search_')) {
+        if (filter.subFilters) {
+          const subFilters = await normalizeFilterValue(filter.subFilters);
+          if (subFilters.length || filter.operator !== AdminForthFilterOperators.AND) filtersToReturn.push({ ...filter, subFilters });
+        } else if (filter.field?.startsWith('_universal_search_')) {
           const searchTerm = filter.value as string;
           if (!searchTerm) continue;
           const searchFieldName = filter.field.replace('_universal_search_', '');
@@ -73,11 +76,11 @@ export default class  extends AdminForthPlugin {
           filtersToReturn.push(filter);
         }
       }
-      return filtersToReturn;
+      return Promise.all(filtersToReturn);
     } 
     
     const transformer = async ({ query }: { query: any }) => {
-      const normalizedFilters = normalizeFilterValue(query.filters);
+      const normalizedFilters = await normalizeFilterValue(query.filters);
       query.filters = normalizedFilters;
       return { ok: true, error: '' };
     };
