@@ -3,7 +3,7 @@ import type { IAdminForth, AdminForthResource, AdminForthComponentDeclaration } 
 import { AdminForthFilterOperators } from "adminforth";
 import type { PluginOptions } from './types.js';
 
-export default class  extends AdminForthPlugin {
+export default class QuickFiltersPlugin extends AdminForthPlugin {
   options: PluginOptions;
   
   constructor(options: PluginOptions) {
