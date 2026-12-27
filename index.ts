@@ -61,8 +61,9 @@ export default class QuickFiltersPlugin extends AdminForthPlugin {
           const searchTerm = filter.value as string;
           if (!searchTerm) continue;
           const searchFieldName = filter.field.replace('_universal_search_', '');
-          const filterFromSearch = this.options.filters.find(f => f.name === searchFieldName)?.searchInput?.(searchTerm) || { field: searchFieldName, operator: AdminForthFilterOperators.EQ, value: searchTerm }; 
-          filtersToReturn.push(filterFromSearch);
+          // only the search boxes of the config filter the list
+          const filterFromSearch = await this.options.filters.find(f => f.name === searchFieldName)?.searchInput?.(searchTerm);
+          if (filterFromSearch) filtersToReturn.push(filterFromSearch);
         } else if (filter.field?.startsWith('_qf_')) {
           const quickFilter = this.options.filters.find(f => `_qf_${f.name}` === filter.field);
           if (quickFilter?.enum) {
