@@ -8,11 +8,13 @@
           placeholder: `${filter.name}`, 
           filterField: filter.name 
         }" 
+        :filtersStore="filtersStore"
       />
 
       <QickFiltersSelect
         v-else
         :filter="filter"
+        :filtersStore="filtersStore"
       />
     </template>
   </div>
@@ -31,7 +33,8 @@ const props = defineProps<{
       options: Filter[]
     }, 
     resource: any,
-    adminUser: any
+    adminUser: any,
+    filtersStore?: any
 }>();
 
 

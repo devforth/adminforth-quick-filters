@@ -19,11 +19,13 @@ import { useFiltersStore } from '@/stores/filters';
 import { AdminForthFilterOperators } from '@/types/Common';
 
 const { list } = useAdminforth();
-const filtersStore = useFiltersStore();
 
 const props = defineProps<{
-  filter: Filter
+  filter: Filter,
+  // an inline list passes its own store, on a list page the filters are global
+  filtersStore?: any
 }>();
+const filtersStore = props.filtersStore ?? useFiltersStore();
 
 const field = `_qf_${props.filter.name}`;
 const selectOptions = props.filter.enum!.map(option => ({
@@ -33,9 +35,9 @@ const selectOptions = props.filter.enum!.map(option => ({
 
 // the filters store is the source of truth: it is restored from the URL and emptied by "clear filters"
 const selected = computed({
-  get: () => filtersStore.filters.find(f => f.field === field)?.value ?? null,
+  get: () => filtersStore.filters.find((f: any) => f.field === field)?.value ?? null,
   // Select emits undefined when the picked option is clicked again, setFilter then removes the filter
-  set: (value) => list.setFilter({
+  set: (value) => (props.filtersStore ?? list).setFilter({
     field,
     operator: AdminForthFilterOperators.EQ,
     value,

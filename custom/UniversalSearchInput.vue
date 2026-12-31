@@ -35,10 +35,12 @@ const props = defineProps<{
     debounceMs?: number,
     filterField: string,
   }; 
+  // an inline list passes its own store, on a list page the filters are global
+  filtersStore?: any;
 }>();
-const filtersStore = useFiltersStore();
+const filtersStore = props.filtersStore ?? useFiltersStore();
 const field = `_universal_search_${props.meta?.filterField}`;
-const appliedTerm = computed(() => filtersStore.filters.find(f => f.field === field)?.value ?? '');
+const appliedTerm = computed(() => filtersStore.filters.find((f: any) => f.field === field)?.value ?? '');
 const localValue = ref(appliedTerm.value);
 let t: any = null;
 let blockFilterUpdate = false;
@@ -52,7 +54,7 @@ watch(appliedTerm, (term) => {
 });
 
 function send(term?: string) {
-  adminforth?.list?.setFilter?.({
+  (props.filtersStore ?? adminforth?.list)?.setFilter?.({
     field,
     operator: AdminForthFilterOperators.EQ,
     value: term || '',
